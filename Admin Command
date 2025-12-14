@@ -1,0 +1,66 @@
+-- server script 
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local ToolsFolder = ReplicatedStorage.Tools
+
+local Players = game:GetService("Players")
+
+local BannedPlayers = {}
+
+
+
+local function isAdmin(player)
+
+    return player.UserId == game.CreatorId
+
+end
+10
+
+
+local function findTool(toolName)
+
+    for _, tool in ipairs(ToolsFolder:GetDescendants()) do
+
+        if tool:IsA("Tool") and tool.Name == toolName then
+
+            return tool
+
+        end
+
+    end
+
+    return nil
+
+end
+
+
+
+local function processCommand(player, message)
+
+    if not isAdmin(player) then return end
+
+
+
+    local commandParts = string.split(message, " ")
+
+    local command = commandParts[1]
+
+    local targetName = commandParts[2]
+
+    local target = Players:FindFirstChild(targetName)
+
+
+
+    if command == "-ban" and target then
+
+        BannedPlayers[target.UserId] = true
+
+        target:Kick("You have been banned by an admin.")
+
+    elseif command == "-unban" and target then
+
+        BannedPlayers[target.UserId] = nil
+
+    elseif command == "-kick" and target then
+        target:Kick("You have been kicked by an admin.")
